@@ -20,12 +20,12 @@ BACKEND_DIR = REPO_ROOT / "backend"
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from app.config import get_settings
-from app.services.data_generator import DEFAULT_SEED, generate_all_datasets
-from app.services.evaluation_service import run_full_evaluation
-
 
 async def _run(seed: int, limit: int, pace_seconds: float, output_path: Path) -> int:
+    from app.config import get_settings
+    from app.services.data_generator import generate_all_datasets
+    from app.services.evaluation_service import run_full_evaluation
+
     get_settings.cache_clear()
     settings = get_settings()
 
@@ -76,7 +76,7 @@ async def _run(seed: int, limit: int, pace_seconds: float, output_path: Path) ->
 def main() -> int:
     load_dotenv(REPO_ROOT / ".env")
     parser = argparse.ArgumentParser(description="Run DisputeIQ unseen-cases evaluation.")
-    parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
+    parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--limit",
         type=int,

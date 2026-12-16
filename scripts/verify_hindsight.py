@@ -95,7 +95,10 @@ async def run_hindsight_proof(
     await client.acreate_bank(
         bank_id=bank_id,
         name="DisputeIQ Phase 1 Proof",
-        mission="Verify timestamped chargeback outcome retention, strict tag isolation, and reflection.",
+        mission=(
+            "Verify timestamped chargeback outcome retention, strict tag isolation, "
+            "and reflection."
+        ),
     )
 
     try:
@@ -127,7 +130,8 @@ async def run_hindsight_proof(
                 "Resolved chargeback proof-case-002 (Not Received) at AxisNova Bank on 2026-11-15. "
                 "Amount band: 2000-5000 INR. Submitted courier tracking + delivery OTP, "
                 "missing signed customer chat confirmation. "
-                "Outcome: LOST. Bank comment: New AxisNova policy requires customer chat confirmation."
+                "Outcome: LOST. Bank comment: New AxisNova policy requires customer chat "
+                "confirmation."
             ),
             timestamp="2026-11-15T10:00:00Z",
             context="chargeback_outcome",
