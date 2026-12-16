@@ -1,0 +1,42 @@
+{
+  "generated_at": "2026-12-16T07:18:25.186575+00:00",
+  "seed": 42,
+  "unseen_count": 30,
+  "model_name": "openai/gpt-oss-120b",
+  "methods": [
+    {
+      "method": "LLM without Memory",
+      "total_cases": 30,
+      "action_accuracy": 0.4667,
+      "evidence_exact_match_rate": 0.1667,
+      "evidence_recall": 0.5333,
+      "net_recovered_inr": 64637,
+      "oracle_net_recovered_inr": 115597,
+      "cases_to_adapt_after_shift": null,
+      "notes": "Stateless Groq openai/gpt-oss-120b with current evidence only."
+    },
+    {
+      "method": "Simple Win-Rate Rule",
+      "total_cases": 30,
+      "action_accuracy": 0.5333,
+      "evidence_exact_match_rate": 0.0333,
+      "evidence_recall": 0.5333,
+      "net_recovered_inr": 110697,
+      "oracle_net_recovered_inr": 115597,
+      "cases_to_adapt_after_shift": 2,
+      "notes": "Fights if recent window win rate >= 50%; cannot read bank comments to add newly required evidence."
+    },
+    {
+      "method": "LLM with Hindsight",
+      "total_cases": 30,
+      "action_accuracy": 0.6333,
+      "evidence_exact_match_rate": 0.6,
+      "evidence_recall": 0.8,
+      "net_recovered_inr": 67588,
+      "oracle_net_recovered_inr": 115597,
+      "cases_to_adapt_after_shift": 1,
+      "notes": "Recalls similar cases + bank comments + reflection + all-time/recent DB counts; unseen test cases never retained into tested bank."
+    }
+  ],
+  "post_shift_summary": "Evaluated 30 unseen cases across 3 methods without retaining test cases into the tested memory bank."
+}
