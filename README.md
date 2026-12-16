@@ -4,6 +4,11 @@
 
 > **Simulation Notice:** All orders, customers, issuing banks (`DeccanTrust Bank`, `SahyadriPay Bank`, `KaveriFin Bank`), INR amounts, and chargeback outcomes in DisputeIQ are **simulated** for demonstration and evaluation. Nothing is transmitted to any real bank or card network.
 
+## Live Demo
+
+- **Web App (Vercel):** https://frontend-ten-alpha-33.vercel.app
+- **API Health (Render + Neon):** https://disputeiq-backend-svlz.onrender.com/health *(free tier wakes in ~30–50s on first request)*
+
 ---
 
 ## Architecture
