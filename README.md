@@ -111,4 +111,3 @@ Results saved in [backend/data/evaluation_results.json](backend/data/evaluation_
 - [Band AI Collaboration Log](docs/band.md)
 - [Free-Tier Deployment Guide (Neon + Render + Vercel)](docs/deployment.md)
 - [Under-3-Minute Demo Script](docs/demo-script.md)
-- [Article, Social Post & Video Drafts](docs/content-drafts.md)
