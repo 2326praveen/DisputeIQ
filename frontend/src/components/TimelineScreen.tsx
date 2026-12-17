@@ -49,6 +49,32 @@ export default function TimelineScreen() {
 
       {!loading && !error && data && (
         <>
+          {data.milestones && data.milestones.length > 0 && (
+            <>
+              <h3>Learning Progression (Interactions 1 → 5 → 20)</h3>
+              <div className="milestone-grid">
+                {data.milestones.map((m) => (
+                  <div key={m.interaction} className="milestone-card">
+                    <div className="shift-head">
+                      <strong>Interaction {m.interaction}</strong>
+                      <span className="phase-badge">{m.date}</span>
+                    </div>
+                    <div className="shift-rates">
+                      {m.won}/{m.fights} fights won
+                      {m.win_rate !== null ? ` (${(m.win_rate * 100).toFixed(0)}%)` : ""} ·{" "}
+                      {formatInr(m.net_recovered_inr)}
+                    </div>
+                    <div className="small-muted">
+                      Banks: {m.banks_seen} · Categories: {m.categories_seen} · Shifts detected:{" "}
+                      {m.shifts_detected}
+                    </div>
+                    <p>{m.insight}</p>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
           <h3>Detected Rule / Advice Shifts</h3>
           {data.rule_shifts.length === 0 ? (
             <div className="state-box">No significant bank policy shifts detected yet.</div>

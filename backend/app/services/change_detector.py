@@ -178,12 +178,67 @@ async def refresh_rule_shift_alerts(
     return detected
 
 
+def compute_learning_milestones(
+    resolved_rows: list[Dispute],
+    checkpoints: tuple[int, ...] = (1, 5, 20),
+) -> list[dict[str, object]]:
+    """Compute cumulative learning milestones at interactions 1, 5, and 20 from real rows."""
+    ordered = sorted(resolved_rows, key=lambda r: _normalize_dt(r.dispute_date))
+    milestones: list[dict[str, object]] = []
+    for k in checkpoints:
+        if len(ordered) < k:
+            continue
+        subset = ordered[:k]
+        fights = sum(1 for r in subset if r.outcome in {"won", "lost"})
+        won = sum(1 for r in subset if r.outcome == "won")
+        lost = sum(1 for r in subset if r.outcome == "lost")
+        accepted = sum(1 for r in subset if r.outcome == "accepted")
+        net_inr = sum(int(r.net_recovered_inr or 0) for r in subset)
+        banks_seen = len({r.bank_name for r in subset})
+        categories_seen = len({r.reason_category for r in subset})
+        shifts_at_k = detect_rule_shifts_from_rows(subset)
+        if shifts_at_k:
+            summary = (
+                f"Detected {shifts_at_k[0].bank_name} policy shift "
+                f"({shifts_at_k[0].evidence_change})"
+            )
+        elif banks_seen >= 3:
+            summary = (
+                f"Built cross-bank precedents across {banks_seen} banks and "
+                f"{categories_seen} dispute categories."
+            )
+        else:
+            first = subset[-1]
+            summary = (
+                f"Initial baseline from {first.bank_name} ({first.reason_category}): "
+                f"outcome={first.outcome}."
+            )
+
+        milestones.append(
+            {
+                "interaction": k,
+                "date": _normalize_dt(subset[-1].dispute_date).date().isoformat(),
+                "fights": fights,
+                "won": won,
+                "lost": lost,
+                "accepted": accepted,
+                "win_rate": round(won / fights, 4) if fights else None,
+                "net_recovered_inr": net_inr,
+                "banks_seen": banks_seen,
+                "categories_seen": categories_seen,
+                "shifts_detected": len(shifts_at_k),
+                "insight": summary,
+            }
+        )
+    return milestones
+
+
 async def get_learning_timeline(
     session: AsyncSession,
     *,
     dataset_splits: tuple[str, ...] = ("seed_history", "demo_inbox"),
 ) -> dict[str, object]:
-    """Return chronological outcomes grouped by bank plus detected advice-change points."""
+    """Return chronological outcomes grouped by bank, milestones, and rule-shift alerts."""
     stmt = (
         select(Dispute)
         .where(
@@ -195,6 +250,7 @@ async def get_learning_timeline(
     )
     rows = list((await session.scalars(stmt)).all())
     shifts = detect_rule_shifts_from_rows(rows)
+    milestones = compute_learning_milestones(rows)
 
     by_bank: dict[str, list[dict[str, object]]] = {}
     for d in rows:
@@ -217,6 +273,7 @@ async def get_learning_timeline(
 
     return {
         "banks": by_bank,
+        "milestones": milestones,
         "rule_shifts": [
             {
                 "bank_name": s.bank_name,

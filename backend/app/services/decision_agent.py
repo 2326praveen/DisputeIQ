@@ -354,12 +354,14 @@ class DisputeDecisionAgent:
         ]
 
         schema = LLMDecisionPayload.model_json_schema()
-        response_format_schema: dict[str, Any] = {
-            "type": "json_schema",
-            "json_schema": {
-                "name": "dispute_decision",
-                "strict": True,
-                "schema": schema,
+        tool_spec: dict[str, Any] = {
+            "type": "function",
+            "function": {
+                "name": "submit_decision",
+                "description": (
+                    "Submit the structured chargeback fight/accept recommendation and cited cases."
+                ),
+                "parameters": schema,
             },
         }
         use_json_object_fallback = False
@@ -374,21 +376,40 @@ class DisputeDecisionAgent:
 
         try:
             for attempt in range(1, self._max_attempts + 1):
-                active_format: dict[str, Any] = (
-                    {"type": "json_object"}
-                    if use_json_object_fallback
-                    else response_format_schema
-                )
                 try:
-                    completion = await client.chat.completions.create(
-                        model=self._settings.groq_model,
-                        messages=messages,
-                        response_format=active_format,
-                        reasoning_effort="low",
-                        temperature=0.1,
-                        max_completion_tokens=1400,
-                    )
-                    content = completion.choices[0].message.content or ""
+                    if use_json_object_fallback:
+                        completion = await client.chat.completions.create(
+                            model=self._settings.groq_model,
+                            messages=messages,
+                            response_format={"type": "json_object"},
+                            reasoning_effort="low",
+                            temperature=0.1,
+                            max_completion_tokens=1400,
+                        )
+                    else:
+                        completion = await client.chat.completions.create(
+                            model=self._settings.groq_model,
+                            messages=messages,
+                            tools=[tool_spec],
+                            tool_choice={
+                                "type": "function",
+                                "function": {"name": "submit_decision"},
+                            },
+                            reasoning_effort="low",
+                            temperature=0.1,
+                            max_completion_tokens=1400,
+                        )
+
+                    message = completion.choices[0].message
+                    tool_calls = getattr(message, "tool_calls", None) or []
+                    if tool_calls:
+                        fn = tool_calls[0].function
+                        if fn.name != "submit_decision":
+                            raise ValueError(f"Unexpected tool call name: {fn.name}")
+                        content = fn.arguments or ""
+                    else:
+                        content = message.content or ""
+
                     validated = validate_decision_payload(
                         content,
                         available_evidence_keys=packet.available_evidence_keys,

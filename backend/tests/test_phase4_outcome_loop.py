@@ -12,7 +12,7 @@ from app.api.security import rate_limiter
 from app.config import Settings, get_settings
 from app.db.session import get_db_session
 from app.main import create_app
-from app.services.change_detector import detect_rule_shifts_from_rows
+from app.services.change_detector import compute_learning_milestones, detect_rule_shifts_from_rows
 from app.services.data_generator import generate_all_datasets
 from app.services.decision_agent import DisputeDecisionAgent
 from app.services.decision_pipeline import run_decision_pipeline
@@ -178,6 +178,12 @@ def test_change_detector_finds_deccantrust_policy_shift() -> None:
     assert shift.recent_win_rate < 0.5
     assert "policy update" in shift.cause_summary.lower()
     assert "signed_pod_photo" in shift.evidence_change
+
+    milestones = compute_learning_milestones(seed_rows)
+    assert [m["interaction"] for m in milestones] == [1, 5, 20]
+    assert milestones[0]["banks_seen"] == 1
+    assert milestones[1]["banks_seen"] == 3
+    assert milestones[2]["shifts_detected"] >= 1
 
 
 def test_access_code_and_rate_limit_protect_live_routes(monkeypatch) -> None:

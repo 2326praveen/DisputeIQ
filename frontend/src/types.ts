@@ -194,8 +194,24 @@ export interface RuleShiftEntry {
   supporting_case_ids: string[];
 }
 
+export interface LearningMilestone {
+  interaction: number;
+  date: string;
+  fights: number;
+  won: number;
+  lost: number;
+  accepted: number;
+  win_rate: number | null;
+  net_recovered_inr: number;
+  banks_seen: number;
+  categories_seen: number;
+  shifts_detected: number;
+  insight: string;
+}
+
 export interface TimelineResponse {
   banks: Record<string, TimelineCaseEntry[]>;
+  milestones?: LearningMilestone[];
   rule_shifts: RuleShiftEntry[];
 }
 

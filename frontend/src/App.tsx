@@ -97,7 +97,8 @@ export default function App() {
         <div className="brand">
           <h1>DisputeIQ</h1>
           <span className="subtitle">
-            Adaptive Chargeback Agent · {health?.groq_model ?? "openai/gpt-oss-120b"} + Hindsight
+            Seller Workspace: <strong>Ananya Rao</strong> (Ops Lead, CraftCart India) ·{" "}
+            {health?.groq_model ?? "openai/gpt-oss-120b"} + Hindsight
           </span>
         </div>
 

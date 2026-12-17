@@ -231,6 +231,74 @@ async def test_decision_agent_handles_bad_request_schema_fallback_and_degraded_h
     assert second_call_kwargs["response_format"] == {"type": "json_object"}
 
 
+async def test_decision_agent_parses_tool_calls_and_rejects_unknown_tool() -> None:
+    """Agent extracts arguments from submit_decision tool_calls and rejects wrong tool names."""
+    inbox = generate_all_datasets(seed=42)["demo_inbox"]
+    packet = collect_evidence(inbox[0])
+
+    bad_tool_resp = SimpleNamespace(
+        choices=[
+            SimpleNamespace(
+                message=SimpleNamespace(
+                    content=None,
+                    tool_calls=[
+                        SimpleNamespace(
+                            function=SimpleNamespace(name="other_tool", arguments="{}")
+                        )
+                    ],
+                )
+            )
+        ]
+    )
+    good_tool_resp = SimpleNamespace(
+        choices=[
+            SimpleNamespace(
+                message=SimpleNamespace(
+                    content=None,
+                    tool_calls=[
+                        SimpleNamespace(
+                            function=SimpleNamespace(
+                                name="submit_decision",
+                                arguments=json.dumps(
+                                    {
+                                        "decision": "fight",
+                                        "evidence_to_include": [
+                                            "courier_tracking",
+                                            "delivery_otp",
+                                            "signed_pod_photo",
+                                        ],
+                                        "evidence_to_exclude": [],
+                                        "reasoning": "Tool call returned validated evidence.",
+                                        "cited_case_ids": [],
+                                        "confidence": 0.9,
+                                        "unknowns": [],
+                                    }
+                                ),
+                            )
+                        )
+                    ],
+                )
+            )
+        ]
+    )
+    client = SimpleNamespace(
+        chat=SimpleNamespace(
+            completions=SimpleNamespace(
+                create=AsyncMock(side_effect=[bad_tool_resp, good_tool_resp])
+            )
+        )
+    )
+    agent = DisputeDecisionAgent(
+        settings=Settings(groq_api_key="gsk_test"),
+        client=client,
+        max_attempts=2,
+        backoff_base_seconds=0.0,
+    )
+    res = await agent.recommend(packet, memory_enabled=False)
+    assert res.decision == "fight"
+    assert res.attempts_used == 2
+
+
 def test_memory_off_vs_on_prompt_fairness_and_drafter() -> None:
     """Memory OFF omits recall/reflect/stats while preserving identical dispute evidence."""
     ds = generate_all_datasets(seed=42)

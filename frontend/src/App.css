@@ -532,6 +532,25 @@ button:disabled {
   margin-top: 12px;
 }
 
+.milestone-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.milestone-card {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.milestone-card p {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+}
+
 .shift-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));

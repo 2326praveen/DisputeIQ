@@ -4,22 +4,18 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.security import require_demo_access
-from app.db.init_db import create_tables, seed_database
-from app.db.models import Dispute
+from app.db.init_db import create_tables, seed_database, sync_seed_history_to_hindsight
 from app.db.session import get_db_session
 from app.services.change_detector import get_learning_timeline, refresh_rule_shift_alerts
 from app.services.data_generator import DEFAULT_SEED
-from app.services.memory_service import HindsightMemoryService
 
 router = APIRouter(prefix="/api", tags=["demo-and-timeline"])
 
@@ -83,29 +79,14 @@ async def reset_demo_state(
     degraded_reason: str | None = None
 
     if req.sync_hindsight:
-        mem_svc = HindsightMemoryService()
-        if not mem_svc.is_configured():
-            degraded_reason = "HINDSIGHT_API_KEY is not configured; skipped Hindsight reset."
-        else:
-            await mem_svc.delete_scope_bank(scope_id=req.scope_id)
-            stmt = (
-                select(Dispute)
-                .where(Dispute.dataset_split == "seed_history")
-                .order_by(Dispute.dispute_date.asc())
-            )
-            seed_rows = list((await session.scalars(stmt)).all())
-            retained_count = await mem_svc.retain_batch_cases(seed_rows, scope_id=req.scope_id)
-            now = datetime.now(timezone.utc)
-            if retained_count == len(seed_rows):
-                hindsight_synced = True
-                for row in seed_rows:
-                    row.hindsight_document_id = f"{req.scope_id}:{row.id}"
-                    row.memory_retained_at = now
-                await session.commit()
-            else:
-                degraded_reason = (
-                    f"Retained {retained_count}/{len(seed_rows)} seed cases to Hindsight."
-                )
+        sync_res = await sync_seed_history_to_hindsight(
+            session,
+            scope_id=req.scope_id,
+            reset_bank=True,
+        )
+        hindsight_synced = bool(sync_res["hindsight_synced"])
+        retained_count = int(sync_res["retained_count"])
+        degraded_reason = sync_res["degraded_reason"]
 
     return {
         "status": "reset_complete",
