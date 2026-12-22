@@ -11,6 +11,10 @@
 
 ---
 
+## Screenshots
+
+[ADD: screenshot — Inbox, Case View, and Learning Timeline]
+
 ## Architecture
 
 ```mermaid
@@ -111,3 +115,9 @@ Results saved in [backend/data/evaluation_results.json](backend/data/evaluation_
 - [Band AI Collaboration Log](docs/band.md)
 - [Free-Tier Deployment Guide (Neon + Render + Vercel)](docs/deployment.md)
 - [Under-3-Minute Demo Script](docs/demo-script.md)
+
+## Future Work
+
+- Add retry/backoff or model fallback to avoid Groq 8,000 TPM free-tier rate-limit fallbacks during batch evaluation.
+- Expand simulated issuing-bank scenarios and evaluation sets beyond `n=30`.
+- Persist user-uploaded dispute evidence attachments.
