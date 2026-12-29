@@ -12,8 +12,12 @@
 ---
 
 ## Screenshots
-
-[ADD: screenshot — Inbox, Case View, and Learning Timeline]
+### Dispute Inbox
+![Dispute Inbox](docs/screenshots/inbox.png)
+### Case View
+![Case View](docs/screenshots/case-view.png)
+### Learning Timeline
+![Learning Timeline](docs/screenshots/learning-timeline.png)
 
 ## Architecture
 
